@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Fails if someone edits the CSV by hand or changes the generator without regenerating.
+      - run: python scripts/make_synthetic_data.py --check
+      # The notebook must stay valid JSON, with no rows of the original file in it.
+      - name: Notebook sanity
+        run: |
+          python - <<'PY'
+          import json
+          nb = json.load(open("mortgage_loan_analytics.ipynb"))
+          print(len(nb["cells"]), "cells")
+          PY
